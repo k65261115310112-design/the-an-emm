@@ -1,342 +1,1299 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tạo thẻ trải nghiệm Ăn Êm</title>
+  <title>Ăn Êm – Tạo thẻ trải nghiệm món ăn</title>
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #f7f5f1; color: #292d2a;
-           font: 16px/1.5 Arial, sans-serif; }
-    header { background: #285e50; color: white; padding: 24px 16px; }
-    header h1 { margin: 0; }
-    main { max-width: 900px; margin: auto; padding: 18px; }
-    .box { background: white; padding: 20px; border-radius: 14px;
-           margin-bottom: 18px; border: 1px solid #e4e4df; }
-    h2 { color: #285e50; font-size: 21px; }
-    label { display: block; margin: 15px 0; }
-    label strong { display: block; margin-bottom: 6px; }
-    .star { color: #cb3979; }
-    input, select, textarea {
-      width: 100%; padding: 11px; border: 1px solid #aaa;
-      border-radius: 8px; font: inherit; background: white;
+    :root {
+      --green: #285d49;
+      --pink: #d43979;
+      --ink: #25332d;
+      --bg: #f5f7f2;
+      --border: #dce6dc;
     }
-    textarea { min-height: 82px; resize: vertical; }
-    .checks label { display: flex; gap: 8px; margin: 7px 0; }
-    .checks input { width: auto; }
-    button { padding: 12px 17px; border: 0; border-radius: 8px;
-             background: #285e50; color: white; font: inherit;
-             cursor: pointer; margin: 5px 6px 5px 0; }
-    button.secondary { background: #606760; }
-    #preview { border: 2px solid #285e50; border-radius: 14px;
-               padding: 22px; background: #fffdf8; }
-    #preview img { width: 100%; max-height: 330px; object-fit: cover;
-                   border-radius: 10px; }
-    .row { padding: 7px 0; border-bottom: 1px solid #e9e9e3;
-           white-space: pre-wrap; overflow-wrap: anywhere; }
-    small { color: #606760; }
-    #error { color: #ad174d; }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.5 Arial, sans-serif;
+    }
+
+    header {
+      padding: 22px 18px;
+      background: var(--green);
+      color: white;
+    }
+
+    header h1 { margin: 0; font-size: 26px; }
+    header p { margin: 5px 0 0; }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 18px;
+    }
+
+    .panel {
+      margin-bottom: 18px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: white;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      color: var(--green);
+      font-size: 21px;
+    }
+
+    .grid,
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 18px;
+    }
+
+    .field {
+      display: block;
+      margin-bottom: 17px;
+    }
+
+    .field-title {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .star { color: var(--pink); }
+
+    input:not([type="checkbox"]),
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #aebcaf;
+      border-radius: 7px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+
+    .choices label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .choices input { margin-top: 5px; }
+
+    button {
+      margin: 5px 8px 5px 0;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--green);
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button.secondary { background: #607168; }
+
+    #error {
+      color: #ad2256;
+      white-space: pre-wrap;
+    }
+
+    .hint { color: #58685e; }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .result canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      background: white;
+    }
+
+    .result p { margin: 6px 0; }
+
+    @media (max-width: 650px) {
+      .grid,
+      .choices { grid-template-columns: 1fr; }
+    }
+
     @media print {
-      header, form, .actions, #error, .instructions { display: none !important; }
-      body { background: white; }
-      main, #preview { margin: 0; padding: 0; border: 0; }
+      header,
+      form,
+      .intro,
+      .actions,
+      .result button,
+      .result p,
+      #output > h2,
+      #output > .hint {
+        display: none !important;
+      }
+
+      body,
+      main,
+      #output {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: white;
+      }
+
+      .results { display: block; }
+
+      .result {
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .result canvas {
+        width: auto;
+        max-width: 100%;
+        max-height: 95vh;
+        margin: auto;
+        border: 0;
+      }
     }
   </style>
 </head>
-<body>
-<header><h1>Ăn Êm · Thẻ trải nghiệm món ăn</h1></header>
-<main>
-  <p class="instructions">Điền thông tin, xem trước, sau đó tải ảnh thẻ hoặc in.
-    Dấu <span class="star">★</span> là mục bắt buộc trong bản thử.</p>
 
-  <form id="form" class="box">
-    <div id="fields"></div>
-    <p id="error" role="alert"></p>
-    <button type="submit">Tạo / cập nhật thẻ</button>
+<body>
+<header>
+  <h1>Ăn Êm · Tạo thẻ trải nghiệm món ăn</h1>
+  <p>Điền thông tin → xem trước → tải ảnh thẻ.</p>
+</header>
+
+<main>
+  <p class="intro hint">
+    Dấu <strong class="star">★</strong> là mục bắt buộc.
+    Trang tạo ảnh ngay trên thiết bị; không tự gửi thông tin về Page.
+  </p>
+
+  <form id="form">
+    <section class="panel">
+      <h2>Thông tin món ăn</h2>
+
+      <!-- Gmail ở dòng đầu tiên và không được đưa lên ảnh thẻ. -->
+      <label class="field">
+        <span class="field-title">
+          Gmail liên hệ <strong class="star">★</strong>
+        </span>
+        <input
+          id="gmail"
+          type="email"
+          autocomplete="email"
+          placeholder="tenban@gmail.com"
+          required
+        >
+      </label>
+
+      <div class="grid">
+        <label class="field">
+          <span class="field-title">
+            Ảnh món ăn <strong class="star">★</strong>
+          </span>
+          <input id="foodPhoto" type="file" accept="image/*" required>
+        </label>
+
+        <label class="field">
+          <span class="field-title">Ảnh menu (nếu có)</span>
+          <input id="menuPhoto" type="file" accept="image/*">
+        </label>
+
+        <label class="field">
+          <span class="field-title">
+            Tên món <strong class="star">★</strong>
+          </span>
+          <input id="dish" maxlength="90" required>
+        </label>
+
+        <label class="field">
+          <span class="field-title">
+            Tên quán <strong class="star">★</strong>
+          </span>
+          <input id="shop" maxlength="90" required>
+        </label>
+
+        <label class="field">
+          <span class="field-title">Ngày trải nghiệm</span>
+          <input id="visitDate" type="date">
+        </label>
+
+        <label class="field">
+          <span class="field-title">Địa điểm / khu vực</span>
+          <input id="area" maxlength="120">
+        </label>
+
+        <label class="field">
+          <span class="field-title">Giá tham khảo</span>
+          <input id="price" maxlength="60" placeholder="Ví dụ: 55.000đ">
+        </label>
+
+        <label class="field">
+          <span class="field-title">Phân loại món</span>
+          <select id="kind">
+            <option value="">— Chọn —</option>
+            <option>Món mặn</option>
+            <option>Món ngọt</option>
+            <option>Đồ uống</option>
+            <option>Đồ ăn vặt / ăn nhẹ</option>
+            <option>Món khai vị</option>
+            <option>Món chính</option>
+            <option>Món tráng miệng</option>
+            <option>Món chay</option>
+            <option>Đồ ăn nhanh / thức ăn đường phố</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span class="field-title">
+          Thông tin menu / ghi chú về giá (nếu có)
+        </span>
+        <textarea id="menuNote"></textarea>
+      </label>
+    </section>
+
+    <section class="panel">
+      <h2>Thành phần và cách chế biến</h2>
+
+      <label class="field">
+        <span class="field-title">
+          Nguyên liệu chính <strong class="star">★</strong>
+        </span>
+        <textarea
+          id="ingredients"
+          required
+          placeholder="Chỉ ghi những thành phần bạn biết; không tự suy đoán."
+        ></textarea>
+      </label>
+
+      <label class="field">
+        <span class="field-title">
+          Nguồn thông tin <strong class="star">★</strong>
+        </span>
+        <select id="source" required>
+          <option value="">— Chọn —</option>
+          <option>Quán xác nhận</option>
+          <option>Menu cung cấp công khai</option>
+          <option>Trải nghiệm trực tiếp từ người dùng</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field-title">
+          Gia vị, nước sốt hoặc phần ăn thêm (nếu biết)
+        </span>
+        <textarea id="seasoning"></textarea>
+      </label>
+
+      <div class="field">
+        <span class="field-title">
+          Cách chế biến (có thể chọn nhiều)
+        </span>
+        <div class="choices" id="methods"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Hương vị và nhận xét</h2>
+
+      <div class="field">
+        <span class="field-title">
+          Vị nổi bật (có thể chọn nhiều)
+        </span>
+        <div class="choices" id="tastes"></div>
+      </div>
+
+      <div class="field">
+        <span class="field-title">
+          Mùi đặc trưng của món ăn (có thể chọn nhiều)
+        </span>
+        <div class="choices" id="smells"></div>
+      </div>
+
+      <label class="field">
+        <span class="field-title">
+          Nếu chọn “Khác”, mô tả mùi
+        </span>
+        <input id="smellOther" maxlength="200">
+      </label>
+
+      <label class="field">
+        <span class="field-title">
+          Nhận xét theo khẩu vị cá nhân
+        </span>
+        <textarea
+          id="personalTaste"
+          placeholder="Về khẩu vị cá nhân, tôi thích/không thích ..., nên cảm thấy món này ..."
+        ></textarea>
+      </label>
+    </section>
+
+    <section class="panel">
+      <h2>Khẩu phần và tình trạng cơ thể</h2>
+
+      <label class="field">
+        <span class="field-title">
+          Kích cỡ khẩu phần bạn gọi
+        </span>
+        <select id="portion">
+          <option value="">— Chọn —</option>
+          <option>Suất nhỏ</option>
+          <option>Suất vừa</option>
+          <option>Suất bình thường (suất tiêu chuẩn của quán)</option>
+          <option>Suất lớn</option>
+          <option>Suất đặc biệt / thêm topping, thêm đồ ăn</option>
+          <option>Ăn chung / gọi nhiều món để chia sẻ</option>
+          <option>Khác</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field-title">
+          Nếu chọn “Khác”, mô tả khẩu phần
+        </span>
+        <input id="portionOther">
+      </label>
+
+      <label class="field">
+        <span class="field-title">
+          Khẩu phần này so với sức ăn của bạn thế nào?
+        </span>
+        <select id="portionFit">
+          <option value="">— Chọn —</option>
+          <option>
+            Sức ăn của tôi ở mức bình thường, suất này vừa đủ no.
+          </option>
+          <option>
+            Sức ăn của tôi khá tốt, ăn hết suất nhưng vẫn chưa đủ no.
+          </option>
+          <option>
+            Sức ăn của tôi khá tốt, suất này đủ no.
+          </option>
+          <option>
+            Sức ăn của tôi không nhiều, suất này khá lớn, tôi chỉ ăn được khoảng 1/2 suất.
+          </option>
+          <option>
+            Sức ăn của tôi không nhiều, tôi ăn được khoảng 3/4 suất.
+          </option>
+          <option>
+            Sức ăn của tôi không nhiều, nhưng suất này vừa đủ với tôi.
+          </option>
+          <option>
+            Tôi ăn hết suất và cảm thấy khá no.
+          </option>
+          <option>
+            Tôi ăn hết suất và cảm thấy no căng.
+          </option>
+          <option>
+            Tôi ăn chưa hết suất nhưng vẫn cảm thấy no.
+          </option>
+          <option>
+            Tôi ăn chung với người khác nên khó xác định mức độ phù hợp của khẩu phần.
+          </option>
+          <option>Khác</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field-title">
+          Nếu chọn “Khác”, mô tả mức độ phù hợp
+        </span>
+        <input id="portionFitOther">
+      </label>
+
+      <div class="field">
+        <span class="field-title">
+          Tình trạng trước khi ăn (có thể chọn nhiều)
+        </span>
+        <div class="choices" id="before"></div>
+      </div>
+
+      <label class="field">
+        <span class="field-title">
+          Mô tả thêm tình trạng trước khi ăn
+        </span>
+        <input id="beforeOther">
+      </label>
+
+      <div class="field">
+        <span class="field-title">
+          Tình trạng trong khi ăn (có thể chọn nhiều)
+        </span>
+        <div class="choices" id="during"></div>
+      </div>
+
+      <label class="field">
+        <span class="field-title">
+          Mô tả thêm tình trạng trong khi ăn
+        </span>
+        <input id="duringOther">
+      </label>
+
+      <div class="field">
+        <span class="field-title">
+          Tình trạng sau khi ăn
+          <strong class="star">★</strong>
+          (chọn ít nhất một)
+        </span>
+        <div class="choices" id="after"></div>
+      </div>
+
+      <label class="field">
+        <span class="field-title">
+          Mô tả thêm tình trạng sau khi ăn
+        </span>
+        <input id="afterOther">
+      </label>
+
+      <label class="field">
+        <span class="field-title">
+          Biểu hiện xuất hiện vào thời điểm nào?
+        </span>
+        <select id="when">
+          <option value="">— Chọn —</option>
+          <option>Ngay sau khi ăn</option>
+          <option>Khoảng 30 phút sau ăn</option>
+          <option>Khoảng 1 giờ sau ăn</option>
+          <option>Khoảng 2 giờ sau ăn</option>
+          <option>Khoảng 3 giờ sau ăn</option>
+          <option>Sau hơn 3 giờ</option>
+          <option>Không nhớ rõ</option>
+          <option>Không có biểu hiện khó chịu</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field-title">
+          Bối cảnh sau khi ăn (không bắt buộc)
+        </span>
+        <textarea
+          id="context"
+          placeholder="Ví dụ: Sau ăn đi bộ, ngồi học, nằm nghỉ..."
+        ></textarea>
+      </label>
+
+      <label class="field">
+        <span class="field-title">
+          Có muốn quay lại ăn món/quán này không?
+        </span>
+        <select id="returnChoice">
+          <option value="">— Chọn —</option>
+          <option>Chắc chắn có</option>
+          <option>Có thể có</option>
+          <option>Còn cân nhắc</option>
+          <option>Có lẽ không</option>
+          <option>Chắc chắn không</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field-title">
+          Vì sao bạn lựa chọn như vậy? (không bắt buộc)
+        </span>
+        <textarea id="reason"></textarea>
+      </label>
+    </section>
+
+    <section class="panel">
+      <p id="error" role="alert"></p>
+      <button type="submit">Tạo ảnh thẻ</button>
+    </section>
   </form>
 
-  <section id="result" class="box" hidden>
-    <h2>Thẻ xem trước</h2>
-    <div id="preview"></div>
+  <section class="panel" id="output" hidden>
+    <h2>Kết quả</h2>
+    <p class="hint">
+      Ảnh đầu là bìa 9:16. Các ảnh sau là bảng 2 cột × 3 hàng.
+      Gmail không xuất hiện trên ảnh.
+    </p>
     <div class="actions">
-      <button type="button" id="download">Tải ảnh PNG</button>
-      <button type="button" class="secondary" onclick="window.print()">
+      <button id="downloadAll" type="button">
+        Tải tất cả ảnh PNG
+      </button>
+      <button id="printAll" type="button" class="secondary">
         In / lưu PDF
       </button>
     </div>
+    <div class="results" id="results"></div>
   </section>
 </main>
 
 <script>
-  // Sửa danh sách required sau khi trưởng nhóm xác nhận đủ sao hồng.
-  const fields = [
-    { section: "Phần 1 · Thông tin món ăn" },
-    { id: "email", name: "Email liên hệ", type: "email" },
-    { id: "photo", name: "Ảnh món ăn", type: "file" },
-    { id: "dish", name: "Tên món", required: true },
-    { id: "shop", name: "Tên quán", required: true },
-    { id: "area", name: "Thời gian trải nghiệm / khu vực" },
-    { id: "price", name: "Giá tham khảo" },
-    { id: "kind", name: "Phân loại món", required: true,
-      options: ["Món nước", "Món khô", "Đồ ăn vặt", "Đồ uống", "Khác"] },
-    { id: "menu", name: "Menu quán / thông tin menu" },
-    { section: "Phần 2 · Thành phần món ăn" },
-    { id: "ingredients", name: "Nguyên liệu chính", required: true,
-      type: "textarea" },
-    { id: "ingredientSource", name: "Nguồn thông tin nguyên liệu",
-      options: ["Quán xác nhận", "Menu công khai", "Người trải nghiệm",
-                "Chưa xác minh"] },
-    { id: "seasoning", name: "Gia vị, nước sốt, phần bổ sung",
-      type: "textarea" },
-    { id: "source", name: "Nguồn thông tin thành phần", required: true,
-      options: ["Quán xác nhận", "Menu công khai", "Người trải nghiệm",
-                "Chưa xác minh"] },
-    { id: "method", name: "Cách chế biến",
-      options: ["Chiên/rán", "Xào", "Nướng", "Hấp", "Luộc",
-                "Trộn", "Khác", "Không rõ"] },
-    { section: "Phần 3 · Hương vị và cảm nhận" },
-    { id: "taste", name: "Hương vị nổi bật", required: true,
-      type: "textarea" },
-    { id: "smell", name: "Mùi vị / mùi hương", type: "textarea" },
-    { id: "rating", name: "Đánh giá theo trải nghiệm cá nhân",
-      options: ["1/5", "2/5", "3/5", "4/5", "5/5"] },
-    { section: "Phần 4 · Khẩu phần và tình trạng cơ thể" },
-    { id: "portion", name: "Kích cỡ khẩu phần",
-      options: ["Suất nhỏ", "Suất vừa",
-        "Suất bình thường (suất tiêu chuẩn của quán)", "Suất lớn",
-        "Suất đặc biệt / thêm topping", "Ăn chung", "Khác"] },
-    { id: "portionFit", name: "Khẩu phần so với sức ăn",
-      options: ["Vừa đủ no", "Ăn hết vẫn chưa đủ no", "Khá no",
-        "No căng", "Chỉ ăn khoảng 1/2 suất", "Ăn khoảng 3/4 suất",
-        "Ăn chưa hết nhưng đã no", "Ăn chung nên khó xác định", "Khác"] },
-    { id: "before", name: "Tình trạng trước khi ăn", type: "checks",
-      options: ["Đang đói", "Hơi đói", "Bụng bình thường",
-        "Đang no từ bữa trước", "Ợ chua/ợ nóng",
-        "Đầy bụng/chướng bụng", "Khó chịu khác"] },
-    { id: "during", name: "Tình trạng trong khi ăn", type: "checks",
-      options: ["Ăn bình thường, không khó chịu", "Ngon miệng, dễ ăn",
-        "Nhanh no", "Đầy bụng", "Ợ hơi", "Ợ chua/ợ nóng",
-        "Buồn nôn", "Khó chịu khác"] },
-    { id: "after", name: "Tình trạng sau khi ăn", required: true,
-      type: "checks",
-      options: ["Không khó chịu đáng chú ý", "No lâu",
-        "Đầy bụng/chướng bụng", "Ợ hơi", "Ợ chua/ợ nóng",
-        "Buồn nôn", "Đau/khó chịu vùng bụng trên", "Biểu hiện khác"] },
-    { id: "when", name: "Thời điểm xuất hiện biểu hiện",
-      options: ["Ngay sau ăn", "Khoảng 30 phút", "Khoảng 1 giờ",
-        "Khoảng 2 giờ", "Khoảng 3 giờ", "Sau hơn 3 giờ",
-        "Không nhớ rõ", "Không có biểu hiện khó chịu"] },
-    { id: "context", name: "Bối cảnh sau khi ăn", type: "textarea" },
-    { id: "return", name: "Có muốn quay lại ăn món này/quán này không?",
-      options: ["Chắc chắn có", "Có thể có", "Còn cân nhắc",
-                "Có lẽ không", "Chắc chắn không"] },
-    { id: "reason", name: "Vì sao chọn như vậy?", type: "textarea" }
-  ];
+"use strict";
 
-  const fieldsEl = document.getElementById("fields");
+const $ = id => document.getElementById(id);
+const value = id => $(id).value.trim();
 
-  function makeField(f) {
-    if (f.section) {
-      const h = document.createElement("h2");
-      h.textContent = f.section;
-      fieldsEl.append(h);
-      return;
-    }
-    const wrap = document.createElement("label");
-    const title = document.createElement("strong");
-    title.textContent = f.name;
-    if (f.required) {
-      const star = document.createElement("span");
-      star.className = "star";
-      star.textContent = " ★";
-      title.append(star);
-    }
-    wrap.append(title);
-    let control;
+const COLORS = {
+  green: "#285d49",
+  ink: "#25332d",
+  muted: "#596c60",
+  background: "#f5f7f2",
+  white: "#ffffff"
+};
 
-    if (f.type === "checks") {
-      control = document.createElement("div");
-      control.className = "checks";
-      f.options.forEach(option => {
-        const item = document.createElement("label");
-        const check = document.createElement("input");
-        check.type = "checkbox";
-        check.name = f.id;
-        check.value = option;
-        item.append(check, document.createTextNode(option));
-        control.append(item);
-      });
-    } else if (f.options) {
-      control = document.createElement("select");
-      const empty = document.createElement("option");
-      empty.value = "";
-      empty.textContent = "— Chọn —";
-      control.append(empty);
-      f.options.forEach(option => {
-        const item = document.createElement("option");
-        item.value = option;
-        item.textContent = option;
-        control.append(item);
-      });
-    } else if (f.type === "textarea") {
-      control = document.createElement("textarea");
-    } else {
-      control = document.createElement("input");
-      control.type = f.type || "text";
-      if (f.type === "file") control.accept = "image/*";
-    }
-    if (f.type !== "checks") {
-      control.id = f.id;
-      if (f.required) control.required = true;
-    }
-    wrap.append(control);
-    fieldsEl.append(wrap);
+const OPTIONS = {
+  methods: [
+    "Luộc",
+    "Hấp",
+    "Chiên",
+    "Áp chảo",
+    "Xào",
+    "Rang",
+    "Nướng",
+    "Quay",
+    "Om",
+    "Kho",
+    "Hầm",
+    "Ninh",
+    "Rim",
+    "Sốt",
+    "Trộn",
+    "Muối chua / ngâm",
+    "Ăn sống / ăn tươi",
+    "Lên men",
+    "Hun khói",
+    "Chế biến bằng nồi chiên không dầu",
+    "Không rõ cách chế biến"
+  ],
+
+  tastes: [
+    "Chua",
+    "Cay",
+    "Mặn",
+    "Ngọt",
+    "Đắng",
+    "Chát",
+    "Umami (vị ngọt thịt, vị đậm đà)",
+    "Béo",
+    "Nhạt",
+    "Thanh nhẹ"
+  ],
+
+  smells: [
+    "Thơm mùi tỏi",
+    "Thơm mùi hành",
+    "Thơm mùi tiêu",
+    "Thơm mùi thảo mộc",
+    "Mùi thơm của gia vị/nước sốt",
+    "Mùi tanh",
+    "Mùi nồng",
+    "Mùi khói/nướng",
+    "Ít mùi, tương đối nhẹ",
+    "Khác"
+  ],
+
+  before: [
+    "Đang đói",
+    "Hơi đói",
+    "Không đói, bụng bình thường",
+    "Đang no từ bữa trước",
+    "Có cảm giác ợ chua/ợ nóng",
+    "Có cảm giác đầy bụng/chướng bụng",
+    "Có triệu chứng khó chịu khác",
+    "Khác"
+  ],
+
+  during: [
+    "Ăn uống bình thường, không khó chịu",
+    "Cảm thấy ngon miệng, dễ ăn",
+    "Nhanh no",
+    "Đầy bụng khi đang ăn",
+    "Ợ hơi",
+    "Ợ chua/ợ nóng",
+    "Buồn nôn",
+    "Khó chịu khác",
+    "Khác"
+  ],
+
+  after: [
+    "Không có cảm giác khó chịu đáng chú ý",
+    "No lâu",
+    "Đầy bụng/chướng bụng",
+    "Ợ hơi",
+    "Ợ chua/ợ nóng",
+    "Buồn nôn",
+    "Đau hoặc khó chịu vùng bụng trên",
+    "Biểu hiện khác",
+    "Khác"
+  ]
+};
+
+for (const [id, list] of Object.entries(OPTIONS)) {
+  for (const text of list) {
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+
+    checkbox.type = "checkbox";
+    checkbox.value = text;
+
+    label.append(checkbox, document.createTextNode(text));
+    $(id).append(label);
   }
-  fields.forEach(makeField);
+}
 
-  let photoURL = "";
-  let savedRows = [];
+function picks(id) {
+  return [...$(id).querySelectorAll('input:checked')]
+    .map(input => input.value);
+}
 
-  document.getElementById("form").addEventListener("submit", async event => {
-    event.preventDefault();
-    const error = document.getElementById("error");
-    error.textContent = "";
+function pickedText(id, otherId) {
+  const items = picks(id);
 
-    const afterSelected =
-      document.querySelectorAll('input[name="after"]:checked');
-    if (!afterSelected.length) {
-      error.textContent = "Bạn cần chọn tình trạng sau khi ăn.";
-      afterSelected[0]?.focus();
-      document.querySelector('input[name="after"]').focus();
-      return;
+  if (otherId && value(otherId)) {
+    items.push(value(otherId));
+  }
+
+  return items.join("; ");
+}
+
+function choiceOrOther(id, otherId) {
+  if (value(id) === "Khác") {
+    return value(otherId) || "Khác";
+  }
+
+  return value(id);
+}
+
+function formattedDate() {
+  const raw = value("visitDate");
+  if (!raw) return "";
+
+  const [year, month, day] = raw.split("-");
+  return `${day}/${month}/${year}`;
+}
+
+function makeCanvas(width, height) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = COLORS.background;
+  ctx.fillRect(0, 0, width, height);
+
+  return { canvas, ctx };
+}
+
+function rectangle(ctx, x, y, width, height, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, width, height);
+}
+
+/*
+  Tách chữ theo chiều rộng. Nếu gặp một từ quá dài,
+  tách từ đó theo từng ký tự để tránh tràn mép ô.
+*/
+function wrap(ctx, text, maxWidth) {
+  const result = [];
+
+  for (const paragraph of String(text).split("\n")) {
+    if (!paragraph.trim()) {
+      result.push("");
+      continue;
     }
 
-    const file = document.getElementById("photo").files[0];
-    if (photoURL) URL.revokeObjectURL(photoURL);
-    photoURL = file ? URL.createObjectURL(file) : "";
-
-    const preview = document.getElementById("preview");
-    preview.replaceChildren();
-    const heading = document.createElement("h2");
-    heading.textContent = "THẺ TRẢI NGHIỆM · ĂN ÊM";
-    preview.append(heading);
-
-    if (photoURL) {
-      const image = document.createElement("img");
-      image.src = photoURL;
-      image.alt = "Ảnh món ăn do người dùng chọn";
-      preview.append(image);
-    }
-
-    savedRows = [];
-    fields.forEach(f => {
-      if (!f.id || f.id === "photo" || f.id === "email") return;
-      const value = f.type === "checks"
-        ? [...document.querySelectorAll(
-            `input[name="${f.id}"]:checked`
-          )].map(x => x.value).join(", ")
-        : document.getElementById(f.id).value.trim();
-
-      if (!value) return;
-      savedRows.push({ name: f.name, value });
-      const row = document.createElement("div");
-      row.className = "row";
-      const bold = document.createElement("b");
-      bold.textContent = f.name + ": ";
-      row.append(bold, document.createTextNode(value));
-      preview.append(row);
-    });
-
-    const note = document.createElement("p");
-    note.textContent = "Lưu ý: Đây là trải nghiệm cá nhân, chỉ mang tính " +
-      "tham khảo; không kết luận món ăn an toàn hay không an toàn " +
-      "đối với tất cả người mắc GERD.";
-    preview.append(note);
-    document.getElementById("result").hidden = false;
-    document.getElementById("result").scrollIntoView({ behavior: "smooth" });
-  });
-
-  function drawWrapped(ctx, text, x, y, maxWidth, lineHeight) {
     let line = "";
-    for (const word of text.split(/\s+/)) {
-      const test = line ? line + " " + word : word;
-      if (ctx.measureText(test).width > maxWidth && line) {
-        ctx.fillText(line, x, y);
-        y += lineHeight;
+
+    for (const word of paragraph.trim().split(/\s+/)) {
+      const candidate = line ? `${line} ${word}` : word;
+
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        line = candidate;
+        continue;
+      }
+
+      if (line) {
+        result.push(line);
+        line = "";
+      }
+
+      if (ctx.measureText(word).width <= maxWidth) {
         line = word;
-      } else line = test;
+        continue;
+      }
+
+      for (const character of word) {
+        if (
+          line &&
+          ctx.measureText(line + character).width > maxWidth
+        ) {
+          result.push(line);
+          line = character;
+        } else {
+          line += character;
+        }
+      }
     }
-    if (line) {
-      ctx.fillText(line, x, y);
-      y += lineHeight;
-    }
-    return y;
+
+    if (line) result.push(line);
   }
 
-  document.getElementById("download").addEventListener("click", async () => {
-    // Vẽ trên canvas để tải PNG, không cần thư viện hay dịch vụ bên ngoài.
-    const width = 1080;
-    const padding = 70;
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = 12000;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#fffdf8";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  return result;
+}
 
-    let y = 105;
-    ctx.fillStyle = "#285e50";
-    ctx.font = "bold 48px Arial";
-    y = drawWrapped(ctx, "ĂN ÊM · THẺ TRẢI NGHIỆM",
-                    padding, y, width - padding * 2, 58) + 22;
+function drawWrapped(
+  ctx, text, x, y, maxWidth,
+  fontSize, lineHeight, color
+) {
+  ctx.font = `${fontSize}px Arial`;
+  ctx.fillStyle = color;
 
-    if (photoURL) {
-      const image = new Image();
-      image.src = photoURL;
-      await image.decode();
-      const maxW = width - padding * 2;
-      const maxH = 510;
-      const scale = Math.min(maxW / image.width, maxH / image.height);
-      const drawW = image.width * scale;
-      const drawH = image.height * scale;
-      ctx.drawImage(image, (width - drawW) / 2, y, drawW, drawH);
-      y += drawH + 65;
+  const lines = wrap(ctx, text, maxWidth);
+
+  lines.forEach((line, index) => {
+    ctx.fillText(line, x, y + index * lineHeight);
+  });
+
+  return y + lines.length * lineHeight;
+}
+
+function imageFromFile(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(image);
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Không đọc được ảnh đã chọn."));
+    };
+
+    image.src = url;
+  });
+}
+
+function drawImageCover(ctx, image, x, y, width, height) {
+  const scale = Math.max(
+    width / image.naturalWidth,
+    height / image.naturalHeight
+  );
+
+  const cropWidth = width / scale;
+  const cropHeight = height / scale;
+
+  ctx.drawImage(
+    image,
+    (image.naturalWidth - cropWidth) / 2,
+    (image.naturalHeight - cropHeight) / 2,
+    cropWidth,
+    cropHeight,
+    x,
+    y,
+    width,
+    height
+  );
+}
+
+/*
+  Bìa 1080 × 1920 = 9:16.
+  Thông tin đầy đủ vẫn nằm trong các bảng sau.
+*/
+function makeCover(foodImage) {
+  const { canvas, ctx } = makeCanvas(1080, 1920);
+
+  rectangle(ctx, 45, 45, 990, 130, COLORS.green);
+
+  ctx.fillStyle = COLORS.white;
+  ctx.font = "bold 53px Arial";
+  ctx.fillText("ĂN ÊM", 78, 126);
+
+  ctx.font = "28px Arial";
+  ctx.fillText("THẺ TRẢI NGHIỆM MÓN ĂN", 360, 121);
+
+  drawImageCover(ctx, foodImage, 45, 215, 990, 1030);
+
+  rectangle(ctx, 45, 1280, 990, 510, COLORS.white);
+
+  /*
+    Co cỡ chữ tiêu đề khi cần để tên món vẫn nằm
+    trong khu vực tên món của bìa.
+  */
+  let titleSize = 55;
+  let titleLines;
+
+  do {
+    ctx.font = `bold ${titleSize}px Arial`;
+    titleLines = wrap(ctx, value("dish"), 900);
+    if (titleLines.length <= 3) break;
+    titleSize -= 3;
+  } while (titleSize > 34);
+
+  ctx.fillStyle = COLORS.green;
+  ctx.font = `bold ${titleSize}px Arial`;
+
+  titleLines.forEach((line, index) => {
+    ctx.fillText(
+      line,
+      85,
+      1370 + index * (titleSize + 10)
+    );
+  });
+
+  let y = 1390 + titleLines.length * (titleSize + 10);
+
+  const details = [
+    ["Quán", value("shop")],
+    ["Khu vực", value("area")],
+    ["Giá tham khảo", value("price")],
+    ["Ngày trải nghiệm", formattedDate()]
+  ].filter(([, text]) => text);
+
+  ctx.font = "28px Arial";
+  ctx.fillStyle = COLORS.ink;
+
+  for (const [label, text] of details) {
+    const lines = wrap(ctx, `${label}: ${text}`, 900);
+
+    for (const line of lines) {
+      if (y + 38 > 1750) break;
+      ctx.fillText(line, 85, y);
+      y += 37;
     }
+  }
 
-    savedRows.forEach(row => {
-      ctx.fillStyle = "#285e50";
-      ctx.font = "bold 31px Arial";
-      y = drawWrapped(ctx, row.name, padding, y,
-                      width - padding * 2, 42) + 8;
-      ctx.fillStyle = "#292d2a";
-      ctx.font = "30px Arial";
-      y = drawWrapped(ctx, row.value, padding, y,
-                      width - padding * 2, 43) + 24;
-      ctx.strokeStyle = "#e1e5df";
-      ctx.beginPath();
-      ctx.moveTo(padding, y);
-      ctx.lineTo(width - padding, y);
-      ctx.stroke();
-      y += 48;
+  drawWrapped(
+    ctx,
+    "Đây là trải nghiệm cá nhân, chỉ mang tính tham khảo. " +
+    "Không kết luận món ăn an toàn hay không an toàn " +
+    "đối với tất cả người mắc GERD.",
+    55,
+    1830,
+    970,
+    24,
+    31,
+    COLORS.muted
+  );
+
+  return canvas;
+}
+
+const TABLE = {
+  width: 1080,
+  height: 1620,
+  left: 42,
+  top: 175,
+  cellWidth: 489,
+  cellHeight: 425,
+  gap: 18,
+  linesPerCell: 12
+};
+
+function newTablePage() {
+  const { canvas, ctx } = makeCanvas(
+    TABLE.width,
+    TABLE.height
+  );
+
+  rectangle(ctx, 42, 35, 996, 90, COLORS.green);
+
+  ctx.fillStyle = COLORS.white;
+  ctx.font = "bold 39px Arial";
+  ctx.fillText("ĂN ÊM · THẺ TRẢI NGHIỆM", 66, 94);
+
+  drawWrapped(
+    ctx,
+    "Trải nghiệm cá nhân · Không kết luận độ an toàn " +
+    "cho mọi người mắc GERD",
+    45,
+    1570,
+    990,
+    21,
+    25,
+    COLORS.muted
+  );
+
+  return {
+    canvas,
+    ctx,
+    nextCell: 0
+  };
+}
+
+function drawCell(page, title) {
+  const index = page.nextCell++;
+  const column = index % 2;
+  const row = Math.floor(index / 2);
+
+  const x = TABLE.left +
+    column * (TABLE.cellWidth + TABLE.gap);
+
+  const y = TABLE.top +
+    row * (TABLE.cellHeight + TABLE.gap);
+
+  rectangle(
+    page.ctx,
+    x,
+    y,
+    TABLE.cellWidth,
+    TABLE.cellHeight,
+    COLORS.white
+  );
+
+  rectangle(
+    page.ctx,
+    x,
+    y,
+    TABLE.cellWidth,
+    68,
+    COLORS.green
+  );
+
+  page.ctx.fillStyle = COLORS.white;
+  page.ctx.font = "bold 23px Arial";
+
+  const titleLines = wrap(
+    page.ctx,
+    title,
+    TABLE.cellWidth - 36
+  );
+
+  page.ctx.fillText(
+    titleLines[0] || "",
+    x + 18,
+    y + 43
+  );
+
+  return { x, y };
+}
+
+function rowsAsLines(ctx, rows) {
+  const lines = [];
+  ctx.font = "23px Arial";
+
+  for (const [label, text] of rows) {
+    if (!text) continue;
+
+    lines.push(
+      ...wrap(
+        ctx,
+        `${label}: ${text}`,
+        TABLE.cellWidth - 38
+      )
+    );
+
+    lines.push("");
+  }
+
+  while (lines.length && lines[lines.length - 1] === "") {
+    lines.pop();
+  }
+
+  return lines.length ? lines : ["Chưa có thông tin."];
+}
+
+function contentGroups() {
+  return [
+    {
+      title: "THÀNH PHẦN",
+      rows: [
+        ["Nguyên liệu chính", value("ingredients")],
+        ["Nguồn thông tin", value("source")],
+        ["Gia vị / nước sốt", value("seasoning")],
+        ["Cách chế biến", picks("methods").join("; ")]
+      ]
+    },
+
+    {
+      title: "HƯƠNG VỊ",
+      rows: [
+        ["Vị nổi bật", picks("tastes").join("; ")],
+        [
+          "Mùi đặc trưng",
+          pickedText("smells", "smellOther")
+        ],
+        [
+          "Nhận xét theo khẩu vị cá nhân",
+          value("personalTaste")
+        ]
+      ]
+    },
+
+    {
+      title: "KHẨU PHẦN",
+      rows: [
+        [
+          "Kích cỡ",
+          choiceOrOther("portion", "portionOther")
+        ],
+        [
+          "So với sức ăn",
+          choiceOrOther("portionFit", "portionFitOther")
+        ]
+      ]
+    },
+
+    {
+      title: "TÌNH TRẠNG CƠ THỂ",
+      rows: [
+        [
+          "Trước khi ăn",
+          pickedText("before", "beforeOther")
+        ],
+        [
+          "Trong khi ăn",
+          pickedText("during", "duringOther")
+        ],
+        [
+          "Sau khi ăn",
+          pickedText("after", "afterOther")
+        ],
+        ["Thời điểm xuất hiện", value("when")],
+        ["Bối cảnh sau ăn", value("context")],
+        ["Có muốn quay lại?", value("returnChoice")],
+        ["Vì sao?", value("reason")]
+      ]
+    }
+  ];
+}
+
+function makeTables(foodImage, menuImage) {
+  const pages = [];
+  let page = newTablePage();
+  pages.push(page);
+
+  function ensurePage() {
+    if (page.nextCell >= 6) {
+      page = newTablePage();
+      pages.push(page);
+    }
+  }
+
+  function addTextGroup(title, rows) {
+    let remaining = rowsAsLines(page.ctx, rows);
+    let continued = false;
+
+    do {
+      ensurePage();
+
+      const position = drawCell(
+        page,
+        continued ? `${title} (TIẾP)` : title
+      );
+
+      page.ctx.fillStyle = COLORS.ink;
+      page.ctx.font = "23px Arial";
+
+      remaining
+        .slice(0, TABLE.linesPerCell)
+        .forEach((line, index) => {
+          page.ctx.fillText(
+            line,
+            position.x + 19,
+            position.y + 103 + index * 27
+          );
+        });
+
+      remaining = remaining.slice(TABLE.linesPerCell);
+      continued = true;
+    } while (remaining.length);
+  }
+
+  /*
+    Ô 1: thông tin món.
+    Nếu quá dài, nội dung tiếp tục ở ô kế tiếp.
+  */
+  addTextGroup("THÔNG TIN MÓN", [
+    ["Món", value("dish")],
+    ["Quán", value("shop")],
+    ["Ngày", formattedDate()],
+    ["Khu vực", value("area")],
+    ["Giá", value("price")],
+    ["Phân loại", value("kind")],
+    ["Menu", value("menuNote")]
+  ]);
+
+  /*
+    Ô ảnh món/menu. Ảnh món có khung 249 × 332 = 3:4.
+  */
+  ensurePage();
+  const position = drawCell(page, "ẢNH MÓN / MENU");
+
+  drawImageCover(
+    page.ctx,
+    foodImage,
+    position.x + 18,
+    position.y + 84,
+    249,
+    332
+  );
+
+  if (menuImage) {
+    drawImageCover(
+      page.ctx,
+      menuImage,
+      position.x + 282,
+      position.y + 84,
+      186,
+      248
+    );
+  } else {
+    rectangle(
+      page.ctx,
+      position.x + 282,
+      position.y + 84,
+      186,
+      248,
+      "#eaf0e9"
+    );
+
+    drawWrapped(
+      page.ctx,
+      "Chưa có ảnh menu",
+      position.x + 293,
+      position.y + 173,
+      165,
+      21,
+      29,
+      COLORS.muted
+    );
+  }
+
+  page.ctx.fillStyle = COLORS.muted;
+  page.ctx.font = "19px Arial";
+  page.ctx.fillText(
+    "Ảnh món 3:4",
+    position.x + 288,
+    position.y + 370
+  );
+
+  for (const group of contentGroups()) {
+    addTextGroup(group.title, group.rows);
+  }
+
+  return pages.map(item => item.canvas);
+}
+
+let produced = [];
+
+function download(canvas, filename) {
+  const link = document.createElement("a");
+  link.download = filename;
+  link.href = canvas.toDataURL("image/png");
+
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
+
+function displayResults(canvases) {
+  produced = canvases;
+  $("results").replaceChildren();
+
+  canvases.forEach((canvas, index) => {
+    const item = document.createElement("div");
+    item.className = "result";
+
+    const label = document.createElement("p");
+    label.textContent = index === 0
+      ? "Ảnh bìa 9:16"
+      : `Ảnh bảng 2×3 · trang ${index}`;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Tải ảnh này";
+
+    button.addEventListener("click", () => {
+      download(
+        canvas,
+        index === 0
+          ? "an-em-anh-bia.png"
+          : `an-em-bang-${index}.png`
+      );
     });
 
-    ctx.fillStyle = "#6b554f";
-    ctx.font = "27px Arial";
-    y = drawWrapped(ctx,
-      "Lưu ý: Đây là trải nghiệm cá nhân, chỉ mang tính tham khảo. " +
-      "Không kết luận món ăn an toàn hay không an toàn đối với " +
-      "tất cả người mắc GERD.",
-      padding, y + 18, width - padding * 2, 38) + 35;
-
-    const output = document.createElement("canvas");
-    output.width = width;
-    output.height = Math.ceil(y);
-    output.getContext("2d").drawImage(canvas, 0, 0);
-    const link = document.createElement("a");
-    link.download = "the-trai-nghiem-an-em.png";
-    link.href = output.toDataURL("image/png");
-    link.click();
+    item.append(label, canvas, button);
+    $("results").append(item);
   });
+
+  $("output").hidden = false;
+  $("output").scrollIntoView({ behavior: "smooth" });
+}
+
+$("form").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("error").textContent = "";
+
+  if (!picks("after").length) {
+    $("error").textContent =
+      "Bạn cần chọn ít nhất một tình trạng sau khi ăn.";
+
+    $("after").scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+    return;
+  }
+
+  const foodFile = $("foodPhoto").files[0];
+
+  if (!foodFile) {
+    $("error").textContent = "Bạn cần chọn ảnh món ăn.";
+    return;
+  }
+
+  try {
+    const foodImage = await imageFromFile(foodFile);
+    const menuFile = $("menuPhoto").files[0];
+
+    const menuImage = menuFile
+      ? await imageFromFile(menuFile)
+      : null;
+
+    displayResults([
+      makeCover(foodImage),
+      ...makeTables(foodImage, menuImage)
+    ]);
+  } catch (error) {
+    console.error(error);
+
+    $("error").textContent =
+      "Không tạo được ảnh thẻ. Bạn thử dùng ảnh JPG/PNG " +
+      "dung lượng nhỏ hơn rồi tạo lại.";
+  }
+});
+
+$("downloadAll").addEventListener("click", () => {
+  produced.forEach((canvas, index) => {
+    setTimeout(() => {
+      download(
+        canvas,
+        index === 0
+          ? "an-em-anh-bia.png"
+          : `an-em-bang-${index}.png`
+      );
+    }, index * 700);
+  });
+});
+
+$("printAll").addEventListener("click", () => {
+  window.print();
+});
 </script>
 </body>
 </html>
