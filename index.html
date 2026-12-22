@@ -1017,11 +1017,38 @@ const T = {
   height: 1620,
   left: 42,
   top: 175,
-  cellWidth: 489,
-  cellHeight: 425,
   gap: 18,
-  linesPerCell: 11
+  cellWidth: 489,
+  rowHeights: [300, 470, 470],
+  linesPerCell: [8, 13, 13]
 };
+
+function frame(page, title) {
+  const index = page.nextCell++;
+  const column = index % 2;
+  const row = Math.floor(index / 2);
+
+  const x = T.left + column * (T.cellWidth + T.gap);
+  const y = T.top
+    + T.rowHeights.slice(0, row).reduce((sum, h) => sum + h, 0)
+    + row * T.gap;
+  const height = T.rowHeights[row];
+
+  rounded(
+    page.ctx, x, y, T.cellWidth, height, 12, C.white
+  );
+  rect(page.ctx, x, y, T.cellWidth, 64, C.green);
+
+  page.ctx.fillStyle = C.white;
+  page.ctx.font = "bold 23px Arial";
+  page.ctx.fillText(
+    wrap(page.ctx, title, T.cellWidth - 36)[0] || "",
+    x + 18,
+    y + 41
+  );
+
+  return { x, y, height, row };
+}
 
 function newPage(number) {
   const { canvas, ctx } = makeCanvas(
@@ -1159,10 +1186,11 @@ function rowsToLines(ctx, rows) {
 
 function textCell(page, title, lines) {
   const position = frame(page, title);
+  const capacity = T.linesPerCell[position.row];
 
   printLines(
     page.ctx,
-    lines.slice(0, T.linesPerCell),
+    lines.slice(0, capacity),
     position.x + 19,
     position.y + 103,
     "23px Arial",
@@ -1170,76 +1198,64 @@ function textCell(page, title, lines) {
     C.ink
   );
 
-  return lines.slice(T.linesPerCell);
+  return lines.slice(capacity);
 }
 
 function photoCell(page, foodImage, menuImage) {
-  const position = frame(
-    page,
-    "ẢNH MÓN / MENU"
-  );
+  const position = frame(page, "ẢNH MÓN / MENU");
 
-  /* Khung ảnh món: 234 × 312 = tỷ lệ 3:4. */
-  drawContained(
+  const imageX = position.x + 18;
+  const imageY = position.y + 82;
+  const imageWidth = 340;
+  const imageHeight = Math.min(position.height - 105, 280);
+  const menuX = imageX + imageWidth + 12;
+  const menuWidth = position.x + T.cellWidth - 18 - menuX;
+
+  contain(
     page.ctx,
     foodImage,
-    position.x + 18,
-    position.y + 83,
-    234,
-    312
+    imageX,
+    imageY,
+    imageWidth,
+    imageHeight
   );
 
   if (menuImage) {
-    drawContained(
+    contain(
       page.ctx,
       menuImage,
-      position.x + 272,
-      position.y + 83,
-      193,
-      312
+      menuX,
+      imageY,
+      menuWidth,
+      imageHeight
     );
   } else {
     rounded(
       page.ctx,
-      position.x + 272,
-      position.y + 83,
-      193,
-      312,
-      10,
+      menuX,
+      imageY,
+      menuWidth,
+      imageHeight,
+      9,
       C.pale
     );
 
-    page.ctx.font = "21px Arial";
-
+    page.ctx.font = "18px Arial";
     printLines(
       page.ctx,
-      wrap(
-        page.ctx,
-        "Chưa có ảnh menu",
-        160
-      ),
-      position.x + 288,
-      position.y + 220,
-      "21px Arial",
-      28,
+      wrap(page.ctx, "Chưa có ảnh menu", menuWidth - 16),
+      menuX + 8,
+      imageY + imageHeight / 2,
+      "18px Arial",
+      24,
       C.muted
     );
   }
 
-  page.ctx.font = "17px Arial";
   page.ctx.fillStyle = C.muted;
-
-  page.ctx.fillText(
-    "Ảnh món 3:4",
-    position.x + 48,
-    position.y + 417
-  );
-
-  page.ctx.fillText(
-    "Ảnh menu",
-    position.x + 327,
-    position.y + 417
-  );
+  page.ctx.font = "16px Arial";
+  page.ctx.fillText("Ảnh món", imageX + 8, position.y + position.height - 12);
+  page.ctx.fillText("Menu", menuX + 8, position.y + position.height - 12);
 }
 
 function sectionData() {
