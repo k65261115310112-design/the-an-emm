@@ -1108,51 +1108,7 @@ function newPage(number) {
   };
 }
 
-function frame(page, title) {
-  const index = page.nextCell++;
-  const column = index % 2;
-  const row = Math.floor(index / 2);
 
-  const x = T.left +
-    column * (T.cellWidth + T.gap);
-
-  const y = T.top +
-    row * (T.cellHeight + T.gap);
-
-  rounded(
-    page.ctx,
-    x,
-    y,
-    T.cellWidth,
-    T.cellHeight,
-    12,
-    C.white
-  );
-
-  rect(
-    page.ctx,
-    x,
-    y,
-    T.cellWidth,
-    64,
-    C.green
-  );
-
-  page.ctx.fillStyle = C.white;
-  page.ctx.font = "bold 23px Arial";
-
-  page.ctx.fillText(
-    wrap(
-      page.ctx,
-      title,
-      T.cellWidth - 36
-    )[0] || "",
-    x + 18,
-    y + 41
-  );
-
-  return { x, y };
-}
 
 function rowsToLines(ctx, rows) {
   const lines = [];
