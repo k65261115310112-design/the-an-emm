@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ăn Êm · Tạo thẻ trải nghiệm món ăn</title>
-
 <style>
 :root {
   --green: #245744;
@@ -102,30 +101,12 @@ small {
   display: block;
   margin-top: 5px;
 }
-.choices {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px 14px;
-}
-.choices label {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  cursor: pointer;
-}
-.choices input {
-  flex: none;
-  width: 17px;
-  height: 17px;
-  margin: 4px 0 0;
-  accent-color: var(--green);
-}
-details.picker {
+.picker {
   border: 1px solid #b4c5b8;
   border-radius: 8px;
   background: white;
 }
-details.picker summary {
+.picker summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -134,21 +115,33 @@ details.picker summary {
   cursor: pointer;
   list-style: none;
 }
-details.picker summary::-webkit-details-marker {
-  display: none;
-}
-details.picker summary::after {
+.picker summary::-webkit-details-marker { display: none; }
+.picker summary::after {
   content: "▾";
   flex: none;
   margin-left: 12px;
   color: var(--green);
 }
-details.picker[open] summary::after { content: "▴"; }
-.picker .choices {
+.picker[open] summary::after { content: "▴"; }
+.picker-options {
   max-height: 245px;
   overflow: auto;
-  padding: 12px;
+  padding: 10px 13px;
   border-top: 1px solid var(--line);
+}
+.picker-options label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 5px 2px;
+  cursor: pointer;
+}
+.picker-options input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 4px 0 0;
+  accent-color: var(--green);
 }
 button {
   margin: 5px 7px 5px 0;
@@ -184,7 +177,7 @@ button.secondary { background: #66776a; }
   color: var(--green);
 }
 @media (max-width: 680px) {
-  .grid, .choices { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: 1fr; }
   .panel { padding: 16px; }
 }
 @media print {
@@ -210,7 +203,6 @@ button.secondary { background: #66776a; }
     page-break-after: always;
   }
   .result canvas {
-    display: block;
     width: auto;
     max-width: 100%;
     max-height: 94vh;
@@ -241,9 +233,7 @@ button.secondary { background: #66776a; }
     <h2>Phần 1 · Thông tin chung về món</h2>
 
     <label class="field">
-      <span class="field-title">
-        Gmail liên hệ <strong class="star">★</strong>
-      </span>
+      <span class="field-title">Gmail liên hệ <strong class="star">★</strong></span>
       <input id="gmail" type="email" autocomplete="email"
              placeholder="tenban@gmail.com" required>
       <small>Gmail không xuất hiện trên ảnh thẻ.</small>
@@ -251,16 +241,12 @@ button.secondary { background: #66776a; }
 
     <div class="grid">
       <label class="field">
-        <span class="field-title">
-          Tên món <strong class="star">★</strong>
-        </span>
+        <span class="field-title">Tên món <strong class="star">★</strong></span>
         <input id="dish" maxlength="90" required>
       </label>
 
       <label class="field">
-        <span class="field-title">
-          Tên quán & địa chỉ <strong class="star">★</strong>
-        </span>
+        <span class="field-title">Tên quán & địa chỉ <strong class="star">★</strong></span>
         <input id="shopAddress" maxlength="180"
                placeholder="Ví dụ: Bingxue 127P Chùa Láng" required>
       </label>
@@ -292,9 +278,7 @@ button.secondary { background: #66776a; }
       </label>
 
       <label class="field">
-        <span class="field-title">
-          Ảnh món ăn <strong class="star">★</strong>
-        </span>
+        <span class="field-title">Ảnh món ăn <strong class="star">★</strong></span>
         <input id="foodPhoto" type="file" accept="image/*" required>
         <small>Ảnh được đặt trọn trong khung, không bị kéo méo.</small>
       </label>
@@ -315,20 +299,16 @@ button.secondary { background: #66776a; }
     <h2>Phần 2 · Thành phần món</h2>
 
     <label class="field">
-      <span class="field-title">
-        Nguyên liệu chính <strong class="star">★</strong>
-      </span>
+      <span class="field-title">Nguyên liệu chính <strong class="star">★</strong></span>
       <textarea id="ingredients" required
         placeholder="Chỉ ghi những thành phần bạn biết; không tự suy đoán."></textarea>
     </label>
 
     <div class="field">
-      <span class="field-title">
-        Nguồn thông tin <strong class="star">★</strong>
-      </span>
+      <span class="field-title">Nguồn thông tin <strong class="star">★</strong></span>
       <details class="picker" id="sourcePicker">
         <summary id="sourceSummary">— Chọn nguồn thông tin —</summary>
-        <div class="choices" id="sources"></div>
+        <div class="picker-options" id="sources"></div>
       </details>
     </div>
 
@@ -339,9 +319,9 @@ button.secondary { background: #66776a; }
 
     <div class="field">
       <span class="field-title">Cách chế biến · có thể chọn nhiều</span>
-      <details class="picker" id="methodPicker">
+      <details class="picker">
         <summary id="methodSummary">— Chọn cách chế biến —</summary>
-        <div class="choices" id="methods"></div>
+        <div class="picker-options" id="methods"></div>
       </details>
     </div>
   </section>
@@ -350,20 +330,18 @@ button.secondary { background: #66776a; }
     <h2>Phần 3 · Hương vị & nhận xét cá nhân</h2>
 
     <div class="field">
-      <span class="field-title">
-        Hương vị nổi bật <strong class="star">★</strong>
-      </span>
+      <span class="field-title">Hương vị nổi bật <strong class="star">★</strong></span>
       <details class="picker" id="tastePicker">
         <summary id="tasteSummary">— Chọn hương vị nổi bật —</summary>
-        <div class="choices" id="tastes"></div>
+        <div class="picker-options" id="tastes"></div>
       </details>
     </div>
 
     <div class="field">
       <span class="field-title">Mùi vị đặc trưng</span>
-      <details class="picker" id="smellPicker">
+      <details class="picker">
         <summary id="smellSummary">— Chọn mùi vị đặc trưng —</summary>
-        <div class="choices" id="smells"></div>
+        <div class="picker-options" id="smells"></div>
       </details>
     </div>
 
@@ -375,8 +353,7 @@ button.secondary { background: #66776a; }
 
     <label class="field">
       <span class="field-title">
-        Nhận xét theo khẩu vị cá nhân
-        <strong class="star">★</strong>
+        Nhận xét theo khẩu vị cá nhân <strong class="star">★</strong>
       </span>
       <textarea id="personalTaste" required
         placeholder="Theo khẩu vị cá nhân của tôi, tôi thích/không thích món ở điểm ..., vì ..."></textarea>
@@ -384,8 +361,7 @@ button.secondary { background: #66776a; }
 
     <label class="field">
       <span class="field-title">
-        Tổng thể đánh giá món (1–5 sao)
-        <strong class="star">★</strong>
+        Tổng thể đánh giá món (1–5 sao) <strong class="star">★</strong>
       </span>
       <select id="rating" required>
         <option value="">— Chọn mức đánh giá —</option>
@@ -441,9 +417,9 @@ button.secondary { background: #66776a; }
 
     <div class="field">
       <span class="field-title">Tình trạng trước khi ăn</span>
-      <details class="picker" id="beforePicker">
+      <details class="picker">
         <summary id="beforeSummary">— Chọn tình trạng trước khi ăn —</summary>
-        <div class="choices" id="before"></div>
+        <div class="picker-options" id="before"></div>
       </details>
     </div>
 
@@ -454,9 +430,9 @@ button.secondary { background: #66776a; }
 
     <div class="field">
       <span class="field-title">Tình trạng trong khi ăn</span>
-      <details class="picker" id="duringPicker">
+      <details class="picker">
         <summary id="duringSummary">— Chọn tình trạng trong khi ăn —</summary>
-        <div class="choices" id="during"></div>
+        <div class="picker-options" id="during"></div>
       </details>
     </div>
 
@@ -471,13 +447,13 @@ button.secondary { background: #66776a; }
       </span>
       <details class="picker" id="afterPicker">
         <summary id="afterSummary">— Chọn tình trạng sau khi ăn —</summary>
-        <div class="choices" id="after"></div>
+        <div class="picker-options" id="after"></div>
       </details>
     </div>
 
     <label class="field">
       <span class="field-title">Mô tả biểu hiện khác sau khi ăn</span>
-      <input id="afterOther" placeholder="Điền nếu chọn Biểu hiện khác">
+      <input id="afterOther" placeholder="Điền nếu bạn chọn Biểu hiện khác">
     </label>
 
     <label class="field">
@@ -529,7 +505,7 @@ button.secondary { background: #66776a; }
   <h2>Bộ ảnh đã tạo</h2>
   <p class="hint">
     Ảnh bìa tỷ lệ 9:16. Ảnh nội dung có bảng 2 cột × 3 hàng;
-    nội dung dài sẽ chuyển sang bảng tiếp theo.
+    nội dung dài sẽ được chuyển sang bảng tiếp theo.
   </p>
   <div class="actions">
     <button id="downloadAll" type="button">Tải tất cả ảnh PNG</button>
@@ -547,7 +523,7 @@ const val = id => $(id).value.trim();
 
 const C = {
   green: "#245744",
-  dark: "#193f32",
+  dark: "#183d30",
   pale: "#edf5ee",
   ink: "#25342c",
   muted: "#617268",
@@ -600,11 +576,11 @@ const OPTIONS = {
   ]
 };
 
-/* Khởi tạo checkbox cho các nhóm chọn nhiều. */
+/* Tạo checkbox cho các nhóm chọn nhiều. */
 for (const [id, items] of Object.entries(OPTIONS)) {
   const container = $(id);
   if (!container) {
-    console.error(`Thiếu vùng checkbox: #${id}`);
+    console.error(`Không tìm thấy vùng lựa chọn #${id}`);
     continue;
   }
 
@@ -626,9 +602,9 @@ function selected(id) {
 }
 
 function pickedText(id, otherId) {
-  const values = selected(id);
-  if (otherId && val(otherId)) values.push(val(otherId));
-  return values.join("; ");
+  const items = selected(id);
+  if (otherId && val(otherId)) items.push(val(otherId));
+  return items.join("; ");
 }
 
 function formattedDate() {
@@ -638,7 +614,7 @@ function formattedDate() {
   return `${day}/${month}/${year}`;
 }
 
-const SUMMARIES = {
+const PICKERS = {
   sources: ["sourceSummary", "— Chọn nguồn thông tin —"],
   methods: ["methodSummary", "— Chọn cách chế biến —"],
   tastes: ["tasteSummary", "— Chọn hương vị nổi bật —"],
@@ -649,50 +625,45 @@ const SUMMARIES = {
 };
 
 function updateSummary(id) {
-  const config = SUMMARIES[id];
-  if (!config) return;
-
-  const [summaryId, placeholder] = config;
-  const summary = $(summaryId);
+  const config = PICKERS[id];
+  const summary = config ? $(config[0]) : null;
   if (!summary) return;
 
   const items = selected(id);
   summary.textContent = items.length
     ? `${items.length} mục đã chọn: ${items.slice(0, 2).join(", ")}${items.length > 2 ? "…" : ""}`
-    : placeholder;
+    : config[1];
 }
 
-for (const id of Object.keys(SUMMARIES)) {
+for (const id of Object.keys(PICKERS)) {
   const container = $(id);
   if (container) {
     container.addEventListener("change", () => updateSummary(id));
   }
 }
 
-const methodContainer = $("methods");
-if (methodContainer) {
-  methodContainer.addEventListener("change", event => {
-    const checks = [...methodContainer.querySelectorAll('input[type="checkbox"]')];
-    const unknown = checks.find(
-      input => input.value === "Không rõ cách chế biến"
-    );
+/* "Không rõ cách chế biến" không đi cùng các cách chế biến cụ thể. */
+const methodsContainer = $("methods");
+methodsContainer.addEventListener("change", event => {
+  const checks = [...methodsContainer.querySelectorAll('input[type="checkbox"]')];
+  const unknown = checks.find(
+    input => input.value === "Không rõ cách chế biến"
+  );
 
-    if (event.target === unknown && unknown.checked) {
-      checks.forEach(input => {
-        if (input !== unknown) input.checked = false;
-      });
-    } else if (
-      event.target.matches('input[type="checkbox"]') &&
-      event.target !== unknown &&
-      event.target.checked &&
-      unknown
-    ) {
-      unknown.checked = false;
-    }
+  if (event.target === unknown && unknown.checked) {
+    checks.forEach(input => {
+      if (input !== unknown) input.checked = false;
+    });
+  } else if (
+    event.target.matches('input[type="checkbox"]') &&
+    event.target !== unknown &&
+    event.target.checked
+  ) {
+    unknown.checked = false;
+  }
 
-    updateSummary("methods");
-  });
-}
+  updateSummary("methods");
+});
 
 function makeCanvas(width, height) {
   const canvas = document.createElement("canvas");
@@ -700,7 +671,9 @@ function makeCanvas(width, height) {
   canvas.height = height;
 
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Trình duyệt không hỗ trợ tạo ảnh canvas.");
+  if (!ctx) {
+    throw new Error("Trình duyệt không hỗ trợ tạo ảnh.");
+  }
 
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, width, height);
@@ -709,13 +682,11 @@ function makeCanvas(width, height) {
 
 function rounded(ctx, x, y, width, height, radius, color) {
   ctx.beginPath();
-
   if (typeof ctx.roundRect === "function") {
     ctx.roundRect(x, y, width, height, radius);
   } else {
     ctx.rect(x, y, width, height);
   }
-
   ctx.fillStyle = color;
   ctx.fill();
 }
@@ -730,7 +701,6 @@ function wrap(ctx, text, maxWidth) {
     }
 
     let line = "";
-
     for (const word of paragraph.trim().split(/\s+/)) {
       const candidate = line ? `${line} ${word}` : word;
 
@@ -750,19 +720,15 @@ function wrap(ctx, text, maxWidth) {
       }
 
       let fragment = "";
-
       for (const character of word) {
-        if (
-          fragment &&
-          ctx.measureText(fragment + character).width > maxWidth
-        ) {
+        if (fragment &&
+            ctx.measureText(fragment + character).width > maxWidth) {
           result.push(fragment);
           fragment = character;
         } else {
           fragment += character;
         }
       }
-
       line = fragment;
     }
 
@@ -775,7 +741,6 @@ function wrap(ctx, text, maxWidth) {
 function printLines(ctx, lines, x, y, font, lineHeight, color) {
   ctx.font = font;
   ctx.fillStyle = color;
-
   lines.forEach((line, index) => {
     ctx.fillText(line, x, y + index * lineHeight);
   });
@@ -803,14 +768,14 @@ function readImage(file) {
 
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("Không đọc được ảnh. Hãy thử tệp JPG hoặc PNG."));
+      reject(new Error("Không đọc được ảnh. Hãy thử ảnh JPG hoặc PNG."));
     };
 
     image.src = url;
   });
 }
 
-/* Giữ toàn bộ ảnh trong khung, không cắt và không kéo méo. */
+/* Hiển thị trọn ảnh trong khung, không cắt hoặc kéo méo. */
 function drawContained(ctx, image, x, y, width, height) {
   rounded(ctx, x, y, width, height, 10, C.pale);
 
@@ -818,7 +783,6 @@ function drawContained(ctx, image, x, y, width, height) {
     width / image.naturalWidth,
     height / image.naturalHeight
   );
-
   const drawWidth = image.naturalWidth * ratio;
   const drawHeight = image.naturalHeight * ratio;
 
@@ -846,7 +810,6 @@ function makeCover(foodImage) {
 
   let fontSize = 55;
   let titleLines = [];
-
   do {
     ctx.font = `bold ${fontSize}px Arial`;
     titleLines = wrap(ctx, val("dish"), 900);
@@ -865,7 +828,6 @@ function makeCover(foodImage) {
   );
 
   let y = 1375 + Math.min(titleLines.length, 3) * (fontSize + 10);
-
   const details = [
     ["Quán & địa chỉ", val("shopAddress")],
     ["Giá tham khảo", val("price")],
@@ -873,7 +835,6 @@ function makeCover(foodImage) {
   ].filter(([, text]) => text);
 
   ctx.font = "27px Arial";
-
   for (const [label, text] of details) {
     for (const line of wrap(ctx, `${label}: ${text}`, 900)) {
       if (y > 1710) break;
@@ -891,20 +852,13 @@ function makeCover(foodImage) {
     970
   );
 
-  printLines(
-    ctx,
-    warning.slice(0, 3),
-    53,
-    1820,
-    "24px Arial",
-    32,
-    C.muted
-  );
+  printLines(ctx, warning.slice(0, 3), 53, 1820,
+    "24px Arial", 32, C.muted);
 
   return canvas;
 }
 
-/* Kích thước bảng 2 cột × 3 hàng. */
+/* Bảng 2 cột × 3 hàng; hàng đầu thấp hơn để dành chỗ cho nội dung. */
 const T = {
   width: 1080,
   height: 1620,
@@ -912,8 +866,8 @@ const T = {
   top: 175,
   gap: 18,
   cellWidth: 489,
-  cellHeight: 425,
-  capacity: 11
+  rowHeights: [260, 475, 475],
+  linesPerCell: [6, 13, 13]
 };
 
 function newPage(number) {
@@ -928,30 +882,41 @@ function newPage(number) {
   ctx.font = "21px Arial";
   ctx.fillText(`TRẢI NGHIỆM MÓN ĂN · TRANG ${number}`, 45, 151);
 
-  const footer = wrap(
+  printLines(
     ctx,
-    "Trải nghiệm cá nhân · Không kết luận món ăn an toàn " +
-    "cho tất cả người mắc GERD.",
-    990
+    wrap(
+      ctx,
+      "Trải nghiệm cá nhân · Không kết luận món ăn an toàn " +
+      "cho tất cả người mắc GERD.",
+      990
+    ).slice(0, 2),
+    45,
+    1565,
+    "20px Arial",
+    25,
+    C.muted
   );
-
-  printLines(ctx, footer.slice(0, 2), 45, 1565, "20px Arial", 25, C.muted);
 
   return { canvas, ctx, nextCell: 0 };
 }
 
 function frame(page, title) {
   if (page.nextCell >= 6) {
-    throw new Error("Trang bảng đã đủ 6 ô.");
+    throw new Error("Trang bảng đã đủ sáu ô.");
   }
 
   const index = page.nextCell++;
   const column = index % 2;
   const row = Math.floor(index / 2);
-  const x = T.left + column * (T.cellWidth + T.gap);
-  const y = T.top + row * (T.cellHeight + T.gap);
 
-  rounded(page.ctx, x, y, T.cellWidth, T.cellHeight, 12, C.white);
+  const x = T.left + column * (T.cellWidth + T.gap);
+  const y =
+    T.top +
+    T.rowHeights.slice(0, row).reduce((sum, height) => sum + height, 0) +
+    row * T.gap;
+  const height = T.rowHeights[row];
+
+  rounded(page.ctx, x, y, T.cellWidth, height, 12, C.white);
   page.ctx.fillStyle = C.green;
   page.ctx.fillRect(x, y, T.cellWidth, 64);
 
@@ -963,7 +928,7 @@ function frame(page, title) {
     y + 41
   );
 
-  return { x, y };
+  return { x, y, height, row };
 }
 
 function rowsToLines(ctx, rows) {
@@ -984,10 +949,11 @@ function rowsToLines(ctx, rows) {
 
 function textCell(page, title, lines) {
   const position = frame(page, title);
+  const capacity = T.linesPerCell[position.row];
 
   printLines(
     page.ctx,
-    lines.slice(0, T.capacity),
+    lines.slice(0, capacity),
     position.x + 19,
     position.y + 103,
     "23px Arial",
@@ -995,19 +961,20 @@ function textCell(page, title, lines) {
     C.ink
   );
 
-  return lines.slice(T.capacity);
+  return lines.slice(capacity);
 }
 
 function photoCell(page, foodImage, menuImage) {
   const position = frame(page, "ẢNH MÓN / MENU");
+
   const imageX = position.x + 18;
-  const imageY = position.y + 82;
+  const imageY = position.y + 72;
   const imageWidth = 340;
-  const imageHeight = 280;
+  const imageHeight = 150;
   const menuX = imageX + imageWidth + 12;
   const menuWidth = position.x + T.cellWidth - 18 - menuX;
 
-  /* Dùng drawContained — tên hàm khớp với định nghĩa phía trên. */
+  /* Quan trọng: gọi đúng hàm drawContained đã được định nghĩa. */
   drawContained(
     page.ctx,
     foodImage,
@@ -1032,17 +999,17 @@ function photoCell(page, foodImage, menuImage) {
       page.ctx,
       wrap(page.ctx, "Chưa có ảnh menu", menuWidth - 16),
       menuX + 8,
-      imageY + imageHeight / 2,
-      "18px Arial",
-      24,
+      imageY + 65,
+      "17px Arial",
+      23,
       C.muted
     );
   }
 
   page.ctx.fillStyle = C.muted;
-  page.ctx.font = "16px Arial";
-  page.ctx.fillText("Ảnh món", imageX + 8, position.y + T.cellHeight - 12);
-  page.ctx.fillText("Menu", menuX + 8, position.y + T.cellHeight - 12);
+  page.ctx.font = "15px Arial";
+  page.ctx.fillText("Ảnh món", imageX + 8, position.y + position.height - 12);
+  page.ctx.fillText("Menu", menuX + 8, position.y + position.height - 12);
 }
 
 function sectionData() {
@@ -1102,15 +1069,15 @@ function sectionData() {
 
 function makeTables(foodImage, menuImage) {
   const pages = [newPage(1)];
-  const first = pages[0];
+  const firstPage = pages[0];
   const overflow = [];
   const sections = sectionData();
 
   /* Trang đầu: thông tin, ảnh, thành phần, hương vị, khẩu phần, tình trạng. */
   let remaining = textCell(
-    first,
+    firstPage,
     sections[0].title,
-    rowsToLines(first.ctx, sections[0].rows)
+    rowsToLines(firstPage.ctx, sections[0].rows)
   );
 
   if (remaining.length) {
@@ -1120,13 +1087,13 @@ function makeTables(foodImage, menuImage) {
     });
   }
 
-  photoCell(first, foodImage, menuImage);
+  photoCell(firstPage, foodImage, menuImage);
 
   for (const section of sections.slice(1)) {
     remaining = textCell(
-      first,
+      firstPage,
       section.title,
-      rowsToLines(first.ctx, section.rows)
+      rowsToLines(firstPage.ctx, section.rows)
     );
 
     if (remaining.length) {
@@ -1225,15 +1192,11 @@ $("form").addEventListener("submit", async event => {
 
   try {
     const foodFile = $("foodPhoto").files[0];
-    if (!foodFile) {
-      throw new Error("Bạn cần chọn ảnh món ăn.");
-    }
+    if (!foodFile) throw new Error("Bạn cần chọn ảnh món ăn.");
 
     const foodImage = await readImage(foodFile);
     const menuFile = $("menuPhoto").files[0];
-    const menuImage = menuFile
-      ? await readImage(menuFile)
-      : null;
+    const menuImage = menuFile ? await readImage(menuFile) : null;
 
     showResults([
       makeCover(foodImage),
@@ -1241,9 +1204,9 @@ $("form").addEventListener("submit", async event => {
     ]);
   } catch (error) {
     console.error(error);
-    $("error").textContent = error?.message
+    $("error").textContent = error && error.message
       ? `Không tạo được ảnh: ${error.message}`
-      : "Không tạo được ảnh. Hãy thử dùng ảnh JPG hoặc PNG nhỏ hơn.";
+      : "Không tạo được ảnh. Hãy thử ảnh JPG hoặc PNG nhỏ hơn.";
   }
 });
 
@@ -1260,7 +1223,9 @@ $("downloadAll").addEventListener("click", () => {
   });
 });
 
-$("printAll").addEventListener("click", () => window.print());
+$("printAll").addEventListener("click", () => {
+  window.print();
+});
 </script>
 </body>
 </html>
