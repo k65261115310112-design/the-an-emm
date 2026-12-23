@@ -543,7 +543,18 @@ const METHODS = [
   "Tươi sống / Trộn / Gỏi",
   "Không rõ / Chưa xác minh"
 ];
+const methodContainer = document.getElementById("methods");
 
+METHODS.forEach(text => {
+  const label = document.createElement("label");
+  const checkbox = document.createElement("input");
+
+  checkbox.type = "checkbox";
+  checkbox.value = text;
+
+  label.append(checkbox, document.createTextNode(text));
+  methodContainer.append(label);
+});
 const OPTIONS = {
   sources: [
     "Quán xác nhận",
