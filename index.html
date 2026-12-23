@@ -591,7 +591,15 @@ function selected(id) {
   return [...$(id).querySelectorAll('input[type="checkbox"]:checked')]
     .map(input => input.value);
 }
+function pickedText(id, otherId) {
+  const items = selected(id);
 
+  if (otherId && val(otherId)) {
+    items.push(val(otherId));
+  }
+
+  return items.join("; ");
+}
 function selectedWithOther(id, otherId) {
   const items = selected(id);
   if (otherId && val(otherId)) items.push(val(otherId));
